@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VetConnect Africa</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f7f5;
+ color:#173b32;
+}
+header{
+ background:#087b59;
+ color:white;
+ padding:25px 18px;
+ text-align:center;
+}
+header h1{margin:0;font-size:30px}
+header p{margin-bottom:0}
+main{
+ max-width:440px;
+ margin:30px auto;
+ padding:22px;
+ background:white;
+ border-radius:15px;
+ box-shadow:0 3px 15px #0001;
+}
+h2{text-align:center}
+input,select,button{
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ border:1px solid #ccd8d3;
+ border-radius:8px;
+ font-size:16px;
+}
+button{
+ background:#087b59;
+ color:white;
+ border:0;
+ font-weight:bold;
+ cursor:pointer;
+}
+button.secondary{background:#315b80}
+#message{
+ padding:10px;
+ text-align:center;
+ font-size:14px;
+}
+footer{text-align:center;color:#667;margin:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🐾 VetConnect</h1>
+<p>Connecting Veterinary Professionals Across Africa</p>
+</header>
+
+<main>
+<h2>Welcome to VetConnect</h2>
+<p style="text-align:center">
+Connect, learn and grow with veterinary professionals.
+</p>
+
+<label>Full name</label>
+<input id="name" placeholder="Enter your full name">
+
+<label>Email address</label>
+<input id="email" type="email" placeholder="Enter your email">
+
+<label>Password</label>
+<input id="password" type="password" placeholder="Create a password">
+
+<label>I am a:</label>
+<select id="role">
+<option value="veterinary_student">Veterinary Student</option>
+<option value="veterinarian">Veterinarian</option>
+</select>
+
+<button onclick="register()">Create Account</button>
+<button class="secondary" onclick="login()">Login</button>
+
+<div id="message"></div>
+</main>
+
+<footer>
+VetConnect Africa © 2026
+</footer>
+
+<script type="module">
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+const SUPABASE_URL =
+'https://dkhbukuodafdytzkvevs.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_zN-1ylodDEhDGnJSnMLsyw_220Wl1WD';
+
+const supabase = createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+const msg = document.getElementById('message');
+
+window.register = async function(){
+ const name = document.getElementById('name').value.trim();
+ const email = document.getElementById('email').value.trim();
+ const password = document.getElementById('password').value;
+ const role = document.getElementById('role').value;
+
+ if(!name || !email || !password){
+  msg.textContent='Please complete all fields.';
+  return;
+ }
+
+ if(password.length < 6){
+  msg.textContent='Password must have at least 6 characters.';
+  return;
+ }
+
+ msg.textContent='Creating your account...';
+
+ const {data,error} = await supabase.auth.signUp({
+  email,
+  password,
+  options:{
+   data:{
+    full_name:name,
+    role:role
+   }
+  }
+ });
+
+ if(error){
+  msg.textContent=error.message;
+  return;
+ }
+
+ msg.textContent=data.session
+ ? 'Account created! Welcome to VetConnect.'
+ : 'Account created! Check your email to verify your account.';
+};
+
+window.login = async function(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+
+ if(!email || !password){
+  msg.textContent='Enter your email and password.';
+  return;
+ }
+
+ msg.textContent='Logging in...';
+
+ const {data,error}=await supabase.auth.signInWithPassword({
+  email,password
+ });
+
+ if(error){
+  msg.textContent=error.message;
+  return;
+ }
+
+ msg.textContent='Welcome back to VetConnect!';
+};
+</script>
+
+</body>
+</html>
