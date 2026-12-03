@@ -348,7 +348,12 @@ function openCommunity() {
     card.append(heading, details);
     caseList.appendChild(card);
   });
-               }
+             window.openMemberProfile = function() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("memberProfile").style.display = "block";
+};
+
+window.saveMemberProfile = saveMemberProfile;  }
 </script>
  <section id="dashboard" style="display:none;padding:20px;max-width:800px;margin:25px auto;font-family:Arial,sans-serif;">
 
