@@ -320,6 +320,91 @@ window.openMemberProfile = function() {
 
 window.saveMemberProfile = saveMemberProfile;
 window.loadFarmerCases = loadFarmerCases;
+
+function openCommunity() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("community").style.display = "block";
+  loadCommunityPosts();
+}
+
+window.openCommunity = openCommunity;
+
+async function saveMemberProfile() {
+  const message = document.getElementById("profileMessage");
+
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    message.textContent = "Please log in before saving your profile.";
+    return;
+  }
+
+  const profile = {
+    user_id: user.id,
+    full_name: document.getElementById("profileName").value.trim(),
+    role: document.getElementById("profileRole").value,
+    country: document.getElementById("profileCountry").value.trim(),
+    institution: document.getElementById("profileInstitution").value.trim(),
+    interest: document.getElementById("profileInterest").value.trim(),
+    about: document.getElementById("profileAbout").value.trim(),
+    updated_at: new Date().toISOString()
+  };
+
+  if (!profile.full_name || !profile.country) {
+    message.textContent = "Please enter your full name and country.";
+    return;
+  }
+
+  const { error } = await supabase
+    .from("member_profiles")
+    .upsert(profile, { onConflict: "user_id" });
+
+  if (error) {
+    message.textContent = "Could not save profile: " + error.message;
+    return;
+  }
+
+  message.textContent = "Your VetConnect profile has been saved successfully!";
+}
+
+document.getElementById("farmerCaseForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("farmerCaseMessage");
+  const submitButton = this.querySelector('button[type="submit"]');
+
+  submitButton.disabled = true;
+  message.textContent = "Submitting your case...";
+
+  const report = {
+    farmer_name: document.getElementById("farmerName").value.trim(),
+    phone_number: document.getElementById("farmerPhone").value.trim(),
+    farm_location: document.getElementById("farmLocation").value.trim(),
+    animal_type: document.getElementById("animalType").value,
+    animals_affected: document.getElementById("animalsAffected").value
+      ? Number(document.getElementById("animalsAffected").value)
+      : null,
+    symptoms: document.getElementById("caseSymptoms").value.trim(),
+    duration: document.getElementById("caseDuration").value.trim(),
+    urgency: document.getElementById("caseUrgency").value
+  };
+
+  const { error } = await supabase
+    .from("farmer_case_reports")
+    .insert(report);
+
+  submitButton.disabled = false;
+
+  if (error) {
+    message.textContent = "Submission failed: " + error.message;
+    return;
+  }
+
+  message.textContent = "Your case has been submitted successfully!";
+  this.reset();
+});
+
 </script>
    
  <section id="dashboard" style="display:none;padding:20px;max-width:800px;margin:25px auto;font-family:Arial,sans-serif;">
