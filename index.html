@@ -244,7 +244,11 @@ async function loadCommunityPosts() {
     feed.appendChild(card);
   });
 }
-
+function openCommunity() {
+  document.getElementById("dashboard").style.display = "none";
+  document.getElementById("community").style.display = "block";
+  loadCommunityPosts();
+}
 </script>
 
 </body>
