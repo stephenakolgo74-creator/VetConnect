@@ -152,8 +152,11 @@ window.login = async function(){
  document.querySelector('main').style.display = 'none';
 
 document.getElementById('dashboard').style.display = 'block';
-
 msg.textContent = 'Welcome back to VetConnect!';
+
+document.querySelector('main').style.display = 'none';
+document.getElementById('dashboard').style.display = 'block';
+};
 };
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
