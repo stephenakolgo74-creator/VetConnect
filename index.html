@@ -323,6 +323,62 @@ function openCommunity() {
   message.textContent = "Your case has been submitted successfully!";
   this.reset();
 });
+ async function loadFarmerCases() {
+  const caseList = document.getElementById("vetCaseList");
+
+  caseList.textContent = "Loading farmer reports...";
+
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    caseList.textContent = "Please log in first.";
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("farmer_case_reports")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    caseList.textContent = "Could not load cases: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    caseList.textContent = "No farmer cases have been submitted yet.";
+    return;
+  }
+
+  caseList.innerHTML = "";
+
+  data.forEach(report => {
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "border:1px solid #ddd;padding:15px;margin:12px 0;border-radius:10px;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = report.animal_type + " case";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Farmer: " + report.farmer_name +
+      "\nLocation: " + report.farm_location +
+      "\nPhone: " + report.phone_number +
+      "\nAnimals affected: " + (report.animals_affected || "Not stated") +
+      "\nSymptoms: " + report.symptoms +
+      "\nDuration: " + (report.duration || "Not stated") +
+      "\nUrgency: " + report.urgency +
+      "\nStatus: " + report.status;
+
+    details.style.whiteSpace = "pre-line";
+
+    card.append(heading, details);
+    caseList.appendChild(card);
+  });
+               }
 </script>
 <section id="memberProfile" style="display:none; padding:20px; max-width:700px; margin:auto; font-family:Arial,sans-serif;">
 
