@@ -362,9 +362,8 @@ window.loadFarmerCases = loadFarmerCases;
 
 <p style="text-align:center;">Welcome to your veterinary community!</p>
 
-<button onclick="openMemberProfile()">👤 My Profile</button>
 
-<button onclick="openCommunity()">💬 Community</button>
+<button onclick="document.getElementById('dashboard').style.display='none'; document.getElementById('memberProfile').style.display='block';">👤 My Profile</button><button onclick="openCommunity()">💬 Community</button>
 
 <button onclick="openFarmerReporting()">🐄 Farmers' Case Reporting</button>
 
