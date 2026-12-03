@@ -321,5 +321,60 @@ function openCommunity() {
   <p id="profileMessage"></p>
  
 </section>
+ <section id="farmerCaseReporting" style="padding:20px;max-width:750px;margin:auto;font-family:Arial,sans-serif;">
+
+  <h1>🐄 Farmers' Case Reporting Centre</h1>
+
+  <p>Report animal health problems on your farm and connect with veterinary professionals.</p>
+
+  <form id="farmerCaseForm">
+
+    <label>Farmer's Full Name</label>
+    <input id="farmerName" required type="text" placeholder="Enter your name" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <label>Phone Number</label>
+    <input id="farmerPhone" required type="tel" placeholder="Enter your phone number" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <label>Farm Location</label>
+    <input id="farmLocation" required type="text" placeholder="Village, district and region" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <label>Type of Animal</label>
+    <select id="animalType" required style="width:100%;padding:12px;margin:8px 0;">
+      <option value="">Select animal</option>
+      <option>Cattle</option>
+      <option>Sheep</option>
+      <option>Goats</option>
+      <option>Poultry</option>
+      <option>Pigs</option>
+      <option>Dogs</option>
+      <option>Cats</option>
+      <option>Guinea Fowls</option>
+      <option>Other</option>
+    </select>
+
+    <label>Number of Animals Affected</label>
+    <input id="animalsAffected" type="number" min="1" placeholder="Enter number" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <label>Signs and Symptoms</label>
+    <textarea id="caseSymptoms" required placeholder="Describe what you have observed..." style="width:100%;height:110px;padding:12px;margin:8px 0;box-sizing:border-box;"></textarea>
+
+    <label>How long have the animals been sick?</label>
+    <input id="caseDuration" type="text" placeholder="e.g. 2 days, one week" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+    <label>How urgent is the case?</label>
+    <select id="caseUrgency" style="width:100%;padding:12px;margin:8px 0;">
+      <option>Normal</option>
+      <option>Urgent</option>
+      <option>Emergency</option>
+    </select>
+
+    <button type="submit" style="width:100%;padding:14px;background:#087f5b;color:white;border:0;border-radius:6px;margin-top:15px;">
+      Submit Animal Health Case
+    </button>
+
+    <p id="farmerCaseMessage"></p>
+
+  </form>
+ </section>
 </body>
 </html>
