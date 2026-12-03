@@ -170,6 +170,81 @@ window.login = async function(){
 
  msg.textContent='Welcome back to VetConnect!';
 };
+ 
+async function createCommunityPost() {
+  const content = document.getElementById("postContent").value.trim();
+  const category = document.getElementById("postCategory").value;
+
+  if (!content) {
+    alert("Please write something before publishing.");
+    return;
+  }
+
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    alert("Please log in before publishing.");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("community_posts")
+    .insert({
+      user_id: user.id,
+      content: content,
+      category: category
+    });
+
+  if (error) {
+    alert("Could not publish post: " + error.message);
+    return;
+  }
+
+  document.getElementById("postContent").value = "";
+  alert("Your post has been published!");
+  loadCommunityPosts();
+}
+
+async function loadCommunityPosts() {
+  const feed = document.getElementById("communityFeed");
+
+  const { data, error } = await supabase
+    .from("community_posts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    feed.textContent = "Could not load posts: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    feed.textContent = "No posts yet. Be the first to share!";
+    return;
+  }
+
+  feed.innerHTML = "";
+
+  data.forEach(post => {
+    const card = document.createElement("div");
+    card.style.cssText =
+      "border:1px solid #ddd;padding:15px;margin:12px 0;border-radius:10px;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = post.category;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = post.content;
+
+    const date = document.createElement("small");
+    date.textContent = new Date(post.created_at).toLocaleString();
+
+    card.append(heading, paragraph, date);
+    feed.appendChild(card);
+  });
+}
+
 </script>
 
 </body>
