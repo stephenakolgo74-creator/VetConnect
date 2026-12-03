@@ -148,72 +148,33 @@ window.register = async function(){
  : 'Account created! Check your email to verify your account.';
 };
 
-window.login = async function(){
- document.querySelector('main').style.display = 'none';
+window.login = async function() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
 
-document.getElementById('dashboard').style.display = 'block';
-msg.textContent = 'Welcome back to VetConnect!';
-
-document.querySelector('main').style.display = 'none';
-document.getElementById('dashboard').style.display = 'block';
-};
-};
- const email=document.getElementById('email').value.trim();
- const password=document.getElementById('password').value;
-
- if(!email || !password){
-  msg.textContent='Enter your email and password.';
-  return;
- }
-
- msg.textContent='Logging in...';
-
- const {data,error}=await supabase.auth.signInWithPassword({
-  email,password
- });
-
- if(error){
-  msg.textContent=error.message;
-  return;
- }
-
- msg.textContent='Welcome back to VetConnect!';
-};
- 
-async function createCommunityPost() {
-  const content = document.getElementById("postContent").value.trim();
-  const category = document.getElementById("postCategory").value;
-
-  if (!content) {
-    alert("Please write something before publishing.");
+  if (!email || !password) {
+    msg.textContent = 'Enter your email and password.';
     return;
   }
 
-  const { data: { user }, error: authError } =
-    await supabase.auth.getUser();
+  msg.textContent = 'Logging in...';
 
-  if (authError || !user) {
-    alert("Please log in before publishing.");
-    return;
-  }
-
-  const { error } = await supabase
-    .from("community_posts")
-    .insert({
-      user_id: user.id,
-      content: content,
-      category: category
-    });
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
 
   if (error) {
-    alert("Could not publish post: " + error.message);
+    msg.textContent = 'Login failed: ' + error.message;
     return;
   }
 
-  document.getElementById("postContent").value = "";
-  alert("Your post has been published!");
-  loadCommunityPosts();
-}
+  document.querySelector('main').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+
+  msg.textContent = 'Welcome back to VetConnect!';
+};
+
 
 async function loadCommunityPosts() {
   const feed = document.getElementById("communityFeed");
