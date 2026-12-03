@@ -250,6 +250,37 @@ function openCommunity() {
   loadCommunityPosts();
 }
 </script>
+<section id="memberProfile" style="display:none; padding:20px; max-width:700px; margin:auto; font-family:Arial,sans-serif;">
 
+  <h1>My VetConnect Profile 🩺</h1>
+  <p>Introduce yourself to the veterinary community.</p>
+
+  <label>Full name</label>
+  <input id="profileName" type="text" placeholder="Enter your full name" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <label>I am a:</label>
+  <select id="profileRole" style="width:100%;padding:12px;margin:8px 0;">
+    <option value="Veterinary Student">Veterinary Student</option>
+    <option value="Veterinarian">Veterinarian</option>
+  </select>
+
+  <label>Country</label>
+  <input id="profileCountry" type="text" placeholder="e.g. Ghana" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <label>School or Institution</label>
+  <input id="profileInstitution" type="text" placeholder="Enter your school or institution" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <label>Area of interest or specialization</label>
+  <input id="profileInterest" type="text" placeholder="e.g. Surgery, Poultry, Livestock" style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <label>About me</label>
+  <textarea id="profileAbout" placeholder="Tell other members about yourself..." style="width:100%;height:100px;padding:12px;margin:8px 0;box-sizing:border-box;"></textarea>
+
+  <button onclick="saveMemberProfile()" style="padding:12px 20px;background:#087f5b;color:white;border:0;border-radius:6px;">
+    Save Profile
+  </button>
+
+  <p id="profileMessage"></p>
+</section>
 </body>
 </html>
