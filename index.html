@@ -249,6 +249,44 @@ function openCommunity() {
   document.getElementById("community").style.display = "block";
   loadCommunityPosts();
 }
+ async function saveMemberProfile() {
+  const message = document.getElementById("profileMessage");
+
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    message.textContent = "Please log in before saving your profile.";
+    return;
+  }
+
+  const profile = {
+    user_id: user.id,
+    full_name: document.getElementById("profileName").value.trim(),
+    role: document.getElementById("profileRole").value,
+    country: document.getElementById("profileCountry").value.trim(),
+    institution: document.getElementById("profileInstitution").value.trim(),
+    interest: document.getElementById("profileInterest").value.trim(),
+    about: document.getElementById("profileAbout").value.trim(),
+    updated_at: new Date().toISOString()
+  };
+
+  if (!profile.full_name || !profile.country) {
+    message.textContent = "Please enter your full name and country.";
+    return;
+  }
+
+  const { error } = await supabase
+    .from("member_profiles")
+    .upsert(profile, { onConflict: "user_id" });
+
+  if (error) {
+    message.textContent = "Could not save profile: " + error.message;
+    return;
+  }
+
+  message.textContent = "Your VetConnect profile has been saved successfully!";
+   }
 </script>
 <section id="memberProfile" style="display:none; padding:20px; max-width:700px; margin:auto; font-family:Arial,sans-serif;">
 
@@ -281,6 +319,7 @@ function openCommunity() {
   </button>
 
   <p id="profileMessage"></p>
+ 
 </section>
 </body>
 </html>
