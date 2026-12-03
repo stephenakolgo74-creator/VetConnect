@@ -214,7 +214,7 @@ async function loadCommunityPosts() {
     feed.appendChild(card);
   });
 }
-function openCommunity() {
+function openCommunity() {window.openCommunity = openCommunity;
   document.getElementById("dashboard").style.display = "none";
   document.getElementById("community").style.display = "block";
   loadCommunityPosts();}
