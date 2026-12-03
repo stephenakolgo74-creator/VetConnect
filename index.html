@@ -287,6 +287,42 @@ function openCommunity() {
 
   message.textContent = "Your VetConnect profile has been saved successfully!";
    }
+ document.getElementById("farmerCaseForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("farmerCaseMessage");
+  const submitButton = this.querySelector('button[type="submit"]');
+
+  submitButton.disabled = true;
+  message.textContent = "Submitting your case...";
+
+  const report = {
+    farmer_name: document.getElementById("farmerName").value.trim(),
+    phone_number: document.getElementById("farmerPhone").value.trim(),
+    farm_location: document.getElementById("farmLocation").value.trim(),
+    animal_type: document.getElementById("animalType").value,
+    animals_affected: document.getElementById("animalsAffected").value
+      ? Number(document.getElementById("animalsAffected").value)
+      : null,
+    symptoms: document.getElementById("caseSymptoms").value.trim(),
+    duration: document.getElementById("caseDuration").value.trim(),
+    urgency: document.getElementById("caseUrgency").value
+  };
+
+  const { error } = await supabase
+    .from("farmer_case_reports")
+    .insert(report);
+
+  submitButton.disabled = false;
+
+  if (error) {
+    message.textContent = "Submission failed: " + error.message;
+    return;
+  }
+
+  message.textContent = "Your case has been submitted successfully!";
+  this.reset();
+});
 </script>
 <section id="memberProfile" style="display:none; padding:20px; max-width:700px; margin:auto; font-family:Arial,sans-serif;">
 
