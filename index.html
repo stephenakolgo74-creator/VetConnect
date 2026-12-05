@@ -565,7 +565,7 @@ window.submitVerification = async function() {
   <p>Verify your veterinary membership to access protected features.</p>
 
   <label>Account Type</label>
-  <select id="verificationType" style="width:100%;padding:12px;margin:8px 0;">
+  <select id="verificationType" onchange="updateVerificationLabel()"
     <option value="student">Veterinary Student</option>
     <option value="veterinarian">Veterinarian</option>
   </select>
