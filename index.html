@@ -411,7 +411,45 @@ async function loadFarmerCases() {
 }
 
 window.loadFarmerCases = loadFarmerCases;
+// CREATE COMMUNITY POST
+window.createCommunityPost = async function() {
+  const content = document.getElementById('postContent').value.trim();
+  const category = document.getElementById('postCategory').value;
+  const message = document.getElementById('postMessage');
 
+  if (!content) {
+    message.textContent = 'Please write something before sharing.';
+    return;
+  }
+
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    message.textContent = 'Please log in first.';
+    return;
+  }
+
+  message.textContent = 'Publishing your post...';
+
+  const { error } = await supabase
+    .from('community_posts')
+    .insert({
+      user_id: user.id,
+      content: content,
+      category: category
+    });
+
+  if (error) {
+    message.textContent = 'Could not publish: ' + error.message;
+    return;
+  }
+
+  document.getElementById('postContent').value = '';
+  message.textContent = 'Your post has been shared successfully!';
+
+  await loadCommunityPosts();
+};
 </script>
 <section id="memberProfile" style="display:none; padding:20px; max-width:700px; margin:auto; font-family:Arial,sans-serif;">
 
