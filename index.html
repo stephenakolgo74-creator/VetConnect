@@ -311,9 +311,13 @@ window.saveMemberProfile = async function() {
 
 
 // FARMER CASE SUBMISSION
-const farmerForm = document.getElementById('farmerCaseForm');
+ // FARMER CASE SUBMISSION
+document.addEventListener('DOMContentLoaded', function() {
 
-if (farmerForm) {
+  const farmerForm = document.getElementById('farmerCaseForm');
+
+  if (!farmerForm) return;
+
   farmerForm.addEventListener('submit', async function(event) {
     event.preventDefault();
 
@@ -323,34 +327,38 @@ if (farmerForm) {
     submitButton.disabled = true;
     message.textContent = 'Submitting your case...';
 
-    const report = {
-      farmer_name: document.getElementById('farmerName').value.trim(),
-      phone_number: document.getElementById('farmerPhone').value.trim(),
-      farm_location: document.getElementById('farmLocation').value.trim(),
-      animal_type: document.getElementById('animalType').value,
-      animals_affected: document.getElementById('animalsAffected').value
-        ? Number(document.getElementById('animalsAffected').value)
-        : null,
-      symptoms: document.getElementById('caseSymptoms').value.trim(),
-      duration: document.getElementById('caseDuration').value.trim(),
-      urgency: document.getElementById('caseUrgency').value
-    };
+    try {
+      const report = {
+        farmer_name: document.getElementById('farmerName').value.trim(),
+        phone_number: document.getElementById('farmerPhone').value.trim(),
+        farm_location: document.getElementById('farmLocation').value.trim(),
+        animal_type: document.getElementById('animalType').value,
+        animals_affected: document.getElementById('animalsAffected').value
+          ? Number(document.getElementById('animalsAffected').value)
+          : null,
+        symptoms: document.getElementById('caseSymptoms').value.trim(),
+        duration: document.getElementById('caseDuration').value.trim(),
+        urgency: document.getElementById('caseUrgency').value
+      };
 
-    const { error } = await supabase
-      .from('farmer_case_reports')
-      .insert(report);
+      const { error } = await supabase
+        .from('farmer_case_reports')
+        .insert(report);
 
-    submitButton.disabled = false;
+      if (error) throw error;
 
-    if (error) {
+      message.textContent = 'Your case has been submitted successfully!';
+      this.reset();
+
+    } catch (error) {
       message.textContent = 'Submission failed: ' + error.message;
-      return;
-    }
 
-    message.textContent = 'Your case has been submitted successfully!';
-    this.reset();
+    } finally {
+      submitButton.disabled = false;
+    }
   });
-}
+
+});
 
 
 // LOAD FARMER CASES
