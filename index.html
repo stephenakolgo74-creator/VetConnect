@@ -524,6 +524,113 @@ window.submitVerification = async function() {
   message.textContent =
     'Verification submitted successfully! Your application is pending review.';
 };
+ // OPEN ADMIN VERIFICATION DASHBOARD
+window.openAdminVerification = async function() {
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('adminVerificationPage').style.display = 'block';
+
+  await loadVerificationApplications();
+};
+
+
+// LOAD VERIFICATION APPLICATIONS
+window.loadVerificationApplications = async function() {
+  const message = document.getElementById('adminVerificationMessage');
+  const container = document.getElementById('verificationApplications');
+
+  message.textContent = 'Checking administrator access...';
+  container.innerHTML = '';
+
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    message.textContent = 'Please log in first.';
+    return;
+  }
+
+  const { data: isAdmin, error: adminError } =
+    await supabase.rpc('is_vetconnect_admin');
+
+  if (adminError || !isAdmin) {
+    message.textContent = 'Access denied. Administrators only.';
+    return;
+  }
+
+  message.textContent = 'Loading applications...';
+
+  const { data, error } = await supabase
+    .from('verification_submissions')
+    .select('user_id, account_type, credential_number, verification_status, submitted_at')
+    .order('submitted_at', { ascending: false });
+
+  if (error) {
+    message.textContent = 'Could not load applications: ' + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = 'No verification applications found.';
+    return;
+  }
+
+  message.textContent = data.length + ' application(s) found.';
+
+  function safe(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(char) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char];
+    });
+  }
+
+  container.innerHTML = data.map(function(app) {
+    return `
+      <div style="background:white;padding:15px;margin:15px 0;border:1px solid #ccc;border-radius:8px;">
+        <p><strong>Account:</strong> ${safe(app.account_type)}</p>
+        <p><strong>Identification:</strong> ${safe(app.credential_number)}</p>
+        <p><strong>Status:</strong> ${safe(app.verification_status)}</p>
+        <p><strong>Submitted:</strong> ${safe(app.submitted_at)}</p>
+
+        <button onclick="updateVerificationStatus('${app.user_id}','verified')">
+          ✅ Approve
+        </button>
+
+        <button onclick="updateVerificationStatus('${app.user_id}','rejected')">
+          ❌ Reject
+        </button>
+      </div>
+    `;
+  }).join('');
+};
+
+
+// APPROVE OR REJECT APPLICATION
+window.updateVerificationStatus = async function(userId, newStatus) {
+  if (!['verified', 'rejected'].includes(newStatus)) return;
+
+  const message = document.getElementById('adminVerificationMessage');
+
+  const { error } = await supabase
+    .from('verification_submissions')
+    .update({
+      verification_status: newStatus,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq('user_id', userId);
+
+  if (error) {
+    message.textContent = 'Update failed: ' + error.message;
+    return;
+  }
+
+  message.textContent = 'Application updated successfully!';
+  await loadVerificationApplications();
+};
 </script>
 <section id="memberProfile" style="display:none; padding:20px; max-width:700px; margin:auto; font-family:Arial,sans-serif;">
 
