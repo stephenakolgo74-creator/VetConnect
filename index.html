@@ -450,6 +450,80 @@ window.createCommunityPost = async function() {
 
   await loadCommunityPosts();
 };
+ // OPEN VERIFICATION PAGE
+window.openVerification = function() {
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('verificationPage').style.display = 'block';
+};
+
+// UPDATE CREDENTIAL LABEL
+window.updateVerificationLabel = function() {
+  const type = document.getElementById('verificationType').value;
+  const label = document.getElementById('credentialLabel');
+  const input = document.getElementById('credentialNumber');
+
+  if (type === 'student') {
+    label.textContent = 'Student ID';
+    input.placeholder = 'Enter your Student ID';
+  } else {
+    label.textContent = 'Professional Licence Number';
+    input.placeholder = 'Enter your licence number';
+  }
+};
+
+// SUBMIT VERIFICATION
+window.submitVerification = async function() {
+  const message = document.getElementById('verificationMessage');
+  const type = document.getElementById('verificationType').value;
+  const credential = document.getElementById('credentialNumber').value.trim();
+
+  if (!credential) {
+    message.textContent = 'Please enter your identification number.';
+    return;
+  }
+
+  message.textContent = 'Submitting your verification...';
+
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    message.textContent = 'Please log in first.';
+    return;
+  }
+
+  const { data: existing, error: checkError } = await supabase
+    .from('verification_submissions')
+    .select('verification_status')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (checkError) {
+    message.textContent = 'Could not check verification: ' + checkError.message;
+    return;
+  }
+
+  if (existing) {
+    message.textContent = 'Your verification status is: ' + existing.verification_status;
+    return;
+  }
+
+  const { error } = await supabase
+    .from('verification_submissions')
+    .insert({
+      user_id: user.id,
+      account_type: type,
+      credential_number: credential
+    });
+
+  if (error) {
+    message.textContent = 'Submission failed: ' + error.message;
+    return;
+  }
+
+  message.textContent =
+    'Verification submitted successfully! Your application is pending review.';
+};
 </script>
 <section id="memberProfile" style="display:none; padding:20px; max-width:700px; margin:auto; font-family:Arial,sans-serif;">
 
