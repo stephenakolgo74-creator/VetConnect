@@ -714,56 +714,6 @@ window.updateVerificationStatus = async function(userId, newStatus) {
     Back to Dashboard
   </button>
 
-</section>
-
-
-<section id="adminVerificationPage"
-style="display:none;padding:20px;max-width:800px;margin:25px auto;font-family:Arial,sans-serif;">
- <section id="verificationPage" style="display:none;padding:20px;max-width:700px;margin:auto;font-family:Arial,sans-serif;">
-
-  <h1>🛡️ VetConnect Member Verification</h1>
-
-  <p>Verify your veterinary membership to access protected features.</p>
-
-  <label>Account Type</label>
-  <select id="verificationType" onchange="updateVerificationLabel()" style="width:100%;padding:12px;margin:8px 0;">
-    <option value="student">Veterinary Student</option>
-    <option value="veterinarian">Veterinarian</option>
-  </select>
-  <section id="adminVerificationPage"
-style="display:none;padding:20px;max-width:800px;margin:25px auto;font-family:Arial,sans-serif;">
-
-  <h1>🛡️ Admin Verification Dashboard</h1>
-
-  <p>Review veterinary student and veterinarian applications.</p>
-
-  <button onclick="loadVerificationApplications()">
-    Refresh Applications
-  </button>
-
-  <p id="adminVerificationMessage"></p>
-
-  <div id="verificationApplications"></div>
-
-  <button onclick="document.getElementById('adminVerificationPage').style.display='none';document.getElementById('dashboard').style.display='block';">
-    Back to Dashboard
-  </button>
-
-  <label id="credentialLabel">Student ID</label>
-  <input id="credentialNumber" type="text"
-    placeholder="Enter your Student ID"
-    style="width:100%;padding:12px;margin:8px 0;">
-
-  <button onclick="submitVerification()">
-    Submit for Verification
-  </button>
-
-  <p id="verificationMessage"></p>
-
-  <button onclick="document.getElementById('verificationPage').style.display='none';document.getElementById('dashboard').style.display='block';">
-    Back to Dashboard
-  </button>
-
  </section>
  <section id="farmerCaseReporting" style="padding:20px;max-width:750px;margin:auto;font-family:Arial,sans-serif;">
 
