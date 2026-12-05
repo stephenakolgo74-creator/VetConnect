@@ -559,7 +559,29 @@ window.loadFarmerCases = loadFarmerCases;
   </button>
 
   <hr>
+<h3>✍️ Create a Post</h3>
 
+<label>Choose a category</label>
+<select id="postCategory" style="width:100%;padding:12px;margin:8px 0;">
+  <option value="General Discussion">General Discussion</option>
+  <option value="Case Discussion">Case Discussion</option>
+  <option value="Study Question">Study Question</option>
+  <option value="Announcement">Announcement</option>
+</select>
+
+<label>What's on your mind?</label>
+<textarea id="postContent"
+  placeholder="Share something with the veterinary community..."
+  style="width:100%;height:120px;padding:12px;margin:8px 0;box-sizing:border-box;">
+</textarea>
+
+<button onclick="submitCommunityPost()">
+  Share Post
+</button>
+
+<p id="postMessage"></p>
+
+<hr>
   <h3>Community Posts</h3>
 
   <div id="communityFeed">
