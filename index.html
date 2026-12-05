@@ -484,6 +484,34 @@ window.createCommunityPost = async function() {
   <p id="profileMessage"></p>
  
 </section>
+ <section id="verificationPage" style="display:none;padding:20px;max-width:700px;margin:auto;font-family:Arial,sans-serif;">
+
+  <h1>🛡️ VetConnect Member Verification</h1>
+
+  <p>Verify your veterinary membership to access protected features.</p>
+
+  <label>Account Type</label>
+  <select id="verificationType" style="width:100%;padding:12px;margin:8px 0;">
+    <option value="student">Veterinary Student</option>
+    <option value="veterinarian">Veterinarian</option>
+  </select>
+
+  <label id="credentialLabel">Student ID</label>
+  <input id="credentialNumber" type="text"
+    placeholder="Enter your Student ID"
+    style="width:100%;padding:12px;margin:8px 0;">
+
+  <button onclick="submitVerification()">
+    Submit for Verification
+  </button>
+
+  <p id="verificationMessage"></p>
+
+  <button onclick="document.getElementById('verificationPage').style.display='none';document.getElementById('dashboard').style.display='block';">
+    Back to Dashboard
+  </button>
+
+ </section>
  <section id="farmerCaseReporting" style="padding:20px;max-width:750px;margin:auto;font-family:Arial,sans-serif;">
 
   <h1>🐄 Farmers' Case Reporting Centre</h1>
