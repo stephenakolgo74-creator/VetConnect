@@ -185,6 +185,10 @@ window.login = async function() {
 
 // DASHBOARD NAVIGATION
 window.openMemberProfile = function() {
+ window.backToDashboard = function() {
+  document.getElementById('memberProfile').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+};
   document.getElementById('dashboard').style.display = 'none';
   document.getElementById('memberProfile').style.display = 'block';
 };
