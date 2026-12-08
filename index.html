@@ -186,7 +186,24 @@ window.login = async function() {
 // DASHBOARD NAVIGATION
 window.openMemberProfile = function() {
  window.backToDashboard = function() {
-  document.getElementById('memberProfile').style.display = 'none';
+  window.backToDashboard = function() {
+
+  const pages = [
+    'memberProfile',
+    'community',
+    'farmerCaseReporting',
+    'vetCaseDashboard',
+    'verificationPage',
+    'adminVerificationPage'
+  ];
+
+  pages.forEach(function(id) {
+    const page = document.getElementById(id);
+    if (page) {
+      page.style.display = 'none';
+    }
+  });
+
   document.getElementById('dashboard').style.display = 'block';
 };
   document.getElementById('dashboard').style.display = 'none';
