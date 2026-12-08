@@ -106,6 +106,18 @@ const SUPABASE_KEY =
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const msg = document.getElementById('message');
+ // RESTORE EXISTING LOGIN SESSION
+supabase.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    console.error('Session check failed:', error.message);
+    return;
+  }
+
+  if (data.session) {
+    document.querySelector('main').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+  }
+});
 
 
 // REGISTRATION
