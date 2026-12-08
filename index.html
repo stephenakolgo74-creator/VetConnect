@@ -715,53 +715,113 @@ window.updateVerificationStatus = async function(userId, newStatus) {
   message.textContent = 'Application updated successfully!';
   await loadVerificationApplications();
 };
- // LOAD VETERINARY LEARNING MATERIALS
+
+// LOAD VETERINARY LEARNING MATERIALS
 async function loadLearningMaterials() {
   const container = document.getElementById('learningMaterials');
 
-  container.textContent = 'Loading learning materials...';
+  const subjects = [
+    'Veterinary Anatomy',
+    'Veterinary Physiology',
+    'Veterinary Pathology',
+    'Veterinary Pharmacology',
+    'Veterinary Microbiology',
+    'Veterinary Medicine and Surgery',
+    'Veterinary Parasitology',
+    'Poultry Science and Production',
+    'Ruminant Management and Production',
+    'Animal Nutrition',
+    'Epidemiology and Public Health',
+    'Aquaculture'
+  ];
+
+  container.innerHTML = 'Loading subjects...';
 
   const { data, error } = await supabase
     .from('veterinary_learning_materials')
     .select('*')
     .order('created_at', { ascending: false });
 
-  if (error) {
-    container.textContent = 'Could not load materials: ' + error.message;
-    return;
-  }
-
   container.innerHTML = '';
 
-  if (!data || data.length === 0) {
-    container.textContent = 'No learning materials have been added yet.';
-    return;
-  }
+  const heading = document.createElement('h2');
+  heading.textContent = 'Choose a Subject';
+  container.appendChild(heading);
 
-  data.forEach(function(item) {
-    const card = document.createElement('div');
-    card.style.cssText =
-      'background:white;padding:15px;margin:12px 0;border-radius:10px;border:1px solid #ddd;';
+  const subjectList = document.createElement('div');
+  subjectList.style.cssText =
+    'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;';
 
-    const title = document.createElement('h3');
-    title.textContent = item.title;
+  const materialsArea = document.createElement('div');
+  materialsArea.style.marginTop = '20px';
 
-    const subject = document.createElement('p');
-    subject.textContent = 'Subject: ' + item.subject;
+  subjects.forEach(function(subjectName, index) {
+    const button = document.createElement('button');
 
-    const description = document.createElement('p');
-    description.textContent = item.description || '';
+    button.textContent = (index + 1) + '. ' + subjectName;
+    button.style.cssText =
+      'padding:15px;background:#087b59;color:white;border:0;border-radius:8px;text-align:left;cursor:pointer;';
 
-    const link = document.createElement('a');
-    link.textContent = 'Open Learning Material';
-    link.href = item.material_url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    button.addEventListener('click', function() {
+      materialsArea.innerHTML = '';
 
-    card.append(title, subject, description, link);
-    container.appendChild(card);
+      const title = document.createElement('h2');
+      title.textContent = subjectName;
+      materialsArea.appendChild(title);
+
+      if (error) {
+        materialsArea.textContent =
+          'Could not load materials: ' + error.message;
+        return;
+      }
+
+      const matchingMaterials = (data || []).filter(function(item) {
+        return item.subject === subjectName;
+      });
+
+      if (matchingMaterials.length === 0) {
+        const message = document.createElement('p');
+        message.textContent =
+          'No learning materials have been added to this subject yet.';
+        materialsArea.appendChild(message);
+        return;
+      }
+
+      matchingMaterials.forEach(function(item) {
+        const card = document.createElement('div');
+        card.style.cssText =
+          'background:white;padding:15px;margin:12px 0;border-radius:10px;border:1px solid #ddd;';
+
+        const materialTitle = document.createElement('h3');
+        materialTitle.textContent = item.title;
+
+        const description = document.createElement('p');
+        description.textContent = item.description || '';
+
+        const link = document.createElement('a');
+        link.textContent = 'Open Learning Material';
+        link.href = item.material_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+
+        card.append(materialTitle, description, link);
+        materialsArea.appendChild(card);
+      });
+    });
+
+    subjectList.appendChild(button);
   });
- }// OPEN VETERINARY LEARNING CENTRE
+
+  container.appendChild(subjectList);
+  container.appendChild(materialsArea);
+
+  if (error) {
+    const message = document.createElement('p');
+    message.textContent = 'Materials could not be loaded: ' + error.message;
+    container.appendChild(message);
+  }
+}
+ // OPEN VETERINARY LEARNING CENTRE
 window.openLearningCentre = async function() {
   document.getElementById('dashboard').style.display = 'none';
   document.getElementById('learningCentre').style.display = 'block';
