@@ -713,6 +713,12 @@ window.updateVerificationStatus = async function(userId, newStatus) {
   message.textContent = 'Application updated successfully!';
   await loadVerificationApplications();
 };
+ // OPEN VETERINARY LEARNING CENTRE
+window.openLearningCentre = async function() {
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('learningCentre').style.display = 'block';
+  await loadLearningMaterials();
+};
 </script>
 <section id="memberProfile" style="display:none; padding:20px; max-width:700px; margin:auto; font-family:Arial,sans-serif;">
 
