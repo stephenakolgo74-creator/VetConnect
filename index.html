@@ -351,45 +351,85 @@ document.addEventListener('DOMContentLoaded', function() {
 
   if (!farmerForm) return;
 
-  farmerForm.addEventListener('submit', async function(event) {
-    event.preventDefault();
+farmerForm.addEventListener('submit', async function(event) {
+  event.preventDefault();
 
-    const message = document.getElementById('farmerCaseMessage');
-    const submitButton = this.querySelector('button[type="submit"]');
+  const message = document.getElementById('farmerCaseMessage');
+  const submitButton = this.querySelector('button[type="submit"]');
 
-    submitButton.disabled = true;
-    message.textContent = 'Submitting your case...';
+  submitButton.disabled = true;
+  message.textContent = 'Submitting your case...';
 
-    try {
-      const report = {
-        farmer_name: document.getElementById('farmerName').value.trim(),
-        phone_number: document.getElementById('farmerPhone').value.trim(),
-        farm_location: document.getElementById('farmLocation').value.trim(),
-        animal_type: document.getElementById('animalType').value,
-        animals_affected: document.getElementById('animalsAffected').value
-          ? Number(document.getElementById('animalsAffected').value)
-          : null,
-        symptoms: document.getElementById('caseSymptoms').value.trim(),
-        duration: document.getElementById('caseDuration').value.trim(),
-        urgency: document.getElementById('caseUrgency').value
-      };
+  try {
+    const report = {
+      farmer_name: document.getElementById('farmerName').value.trim(),
+      phone_number: document.getElementById('farmerPhone').value.trim(),
+      farm_location: document.getElementById('farmLocation').value.trim(),
+      animal_type: document.getElementById('animalType').value,
+      animals_affected: document.getElementById('animalsAffected').value
+        ? Number(document.getElementById('animalsAffected').value)
+        : null,
+      symptoms: document.getElementById('caseSymptoms').value.trim(),
+      duration: document.getElementById('caseDuration').value.trim(),
+      urgency: document.getElementById('caseUrgency').value
+    };
 
-      const { error } = await supabase
-        .from('farmer_case_reports')
-        .insert(report);
+    // GENERATE AUTOMATIC FARMER RESPONSE
+    const symptoms = report.symptoms.toLowerCase();
+    const urgency = report.urgency.toLowerCase();
 
-      if (error) throw error;
+    let automaticResponse =
+      'Thank you for reporting your animal health concern. Your case has been received. Keep the affected animal comfortable, provide clean drinking water where appropriate, maintain good hygiene and monitor its condition. Avoid giving medicines without veterinary advice. A veterinary professional will review your report.';
 
-      message.textContent = 'Your case has been submitted successfully!';
-      this.reset();
-
-    } catch (error) {
-      message.textContent = 'Submission failed: ' + error.message;
-
-    } finally {
-      submitButton.disabled = false;
+    if (
+      urgency.includes('emergency') ||
+      urgency.includes('urgent') ||
+      urgency.includes('high') ||
+      symptoms.includes('difficulty breathing') ||
+      symptoms.includes('unable to breathe') ||
+      symptoms.includes('severe bleeding') ||
+      symptoms.includes('collapse')
+    ) {
+      automaticResponse =
+        'URGENT: Your report has been received. The signs described may indicate an emergency. Please contact a veterinarian immediately rather than waiting for an app response. Keep the animal safe and calm, and avoid unnecessary handling or unprescribed medicines.';
+    } else if (
+      symptoms.includes('diarrhoea') ||
+      symptoms.includes('diarrhea') ||
+      symptoms.includes('loose stool')
+    ) {
+      automaticResponse =
+        'Thank you for your report. Diarrhoea can have different causes. Provide clean drinking water, maintain good hygiene and separate sick animals where possible. Watch for weakness, dehydration or worsening symptoms. Avoid giving medicines without veterinary advice. A veterinary professional will review your case.';
+    } else if (
+      symptoms.includes('not eating') ||
+      symptoms.includes('loss of appetite')
+    ) {
+      automaticResponse =
+        'Thank you for your report. Keep the animal comfortable and provide access to clean water. Monitor its eating, drinking and general condition. Do not force-feed or give medicines without veterinary advice. A veterinary professional will review your case.';
     }
-  });
+
+    // SAVE REPORT AND AUTOMATIC RESPONSE
+    report.automatic_response = automaticResponse;
+
+    const { error } = await supabase
+      .from('farmer_case_reports')
+      .insert(report);
+
+    if (error) throw error;
+
+    message.textContent =
+      'Your case has been submitted successfully. Your automatic support response is: ' +
+      automaticResponse;
+
+    this.reset();
+
+  } catch (error) {
+    message.textContent = 'Submission failed: ' + error.message;
+
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
 
 });
 
