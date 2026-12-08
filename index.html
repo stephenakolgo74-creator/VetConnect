@@ -184,10 +184,13 @@ window.login = async function() {
 
 
 // DASHBOARD NAVIGATION
-window.openMemberProfile = function() {
- window.backToDashboard = function() {
-  window.backToDashboard = function() {
 
+window.openMemberProfile = function() {
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('memberProfile').style.display = 'block';
+};
+
+window.backToDashboard = function() {
   const pages = [
     'memberProfile',
     'community',
@@ -206,9 +209,6 @@ window.openMemberProfile = function() {
 
   document.getElementById('dashboard').style.display = 'block';
 };
-  document.getElementById('dashboard').style.display = 'none';
-  document.getElementById('memberProfile').style.display = 'block';
-};
 
 window.openCommunity = function() {
   document.getElementById('dashboard').style.display = 'none';
@@ -225,24 +225,6 @@ window.openVetCases = function() {
   document.getElementById('dashboard').style.display = 'none';
   document.getElementById('vetCaseDashboard').style.display = 'block';
   loadFarmerCases();
-};
-
-window.logout = async function() {
-  const { error } = await supabase.auth.signOut();
-
-  if (error) {
-    alert('Could not log out: ' + error.message);
-    return;
-  }
-
-  document.getElementById('dashboard').style.display = 'none';
-  document.getElementById('memberProfile').style.display = 'none';
-  document.getElementById('community').style.display = 'none';
-  document.getElementById('farmerCaseReporting').style.display = 'none';
-  document.getElementById('vetCaseDashboard').style.display = 'none';
-  document.querySelector('main').style.display = 'block';
-
-  msg.textContent = 'You have logged out successfully.';
 };
 
 
