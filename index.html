@@ -738,124 +738,260 @@ async function loadLearningMaterials() {
     'Aquaculture'
   ];
 
-  container.innerHTML = '';
+  // CREATE COURSE BUTTONS
+  function showCourses() {
+    container.innerHTML = '';
 
-  subjects.forEach(function(subject) {
-    const button = document.createElement('button');
-    button.textContent = '📚 ' + subject;
-    button.style.cssText =
-      'display:block;width:100%;padding:15px;margin:10px 0;' +
-      'background:#087b59;color:white;border:0;border-radius:8px;' +
-      'font-size:16px;text-align:left;';
+    const heading = document.createElement('h2');
+    heading.textContent = 'Available Veterinary Courses';
+    heading.style.color = '#087b59';
+    container.appendChild(heading);
 
-    button.onclick = async function() {
-      container.innerHTML =
-        '<p>Loading ' + subject + '...</p>';
+    subjects.forEach(function(subject) {
+      const button = document.createElement('button');
 
-      const result = await supabase
-        .from('veterinary_learning_materials')
-        .select('*')
-        .eq('subject', subject)
-        .order('sort_order', { ascending: true });
+      button.textContent = '📚 ' + subject;
+      button.style.cssText =
+        'display:block;width:100%;padding:15px;margin:10px 0;' +
+        'background:#087b59;color:white;border:0;border-radius:8px;' +
+        'font-size:16px;text-align:left;';
 
-      if (result.error) {
-        container.innerHTML =
-          '<p>Could not load lessons: ' +
-          result.error.message + '</p>';
-        return;
+      button.onclick = function() {
+        showLessons(subject);
+      };
+
+      container.appendChild(button);
+    });
+  }
+
+  // CONVERT YOUTUBE LINKS INTO EMBED LINKS
+  function getYouTubeEmbedUrl(rawUrl) {
+    try {
+      const url = new URL(rawUrl);
+      const host = url.hostname.toLowerCase();
+      let videoId = '';
+
+      if (host === 'youtu.be') {
+        videoId = url.pathname.split('/')[1] || '';
+      } else if (
+        host === 'youtube.com' ||
+        host === 'www.youtube.com' ||
+        host === 'm.youtube.com' ||
+        host === 'youtube-nocookie.com' ||
+        host === 'www.youtube-nocookie.com'
+      ) {
+        if (url.pathname === '/watch') {
+          videoId = url.searchParams.get('v') || '';
+        } else {
+          const parts = url.pathname.split('/');
+          const type = parts[1];
+
+          if (
+            type === 'embed' ||
+            type === 'shorts' ||
+            type === 'live'
+          ) {
+            videoId = parts[2] || '';
+          }
+        }
       }
 
-      const lessons = result.data || [];
-
-      container.innerHTML = '';
-
-      const backButton = document.createElement('button');
-      backButton.textContent = '← Back to Courses';
-      backButton.style.cssText =
-        'padding:12px;background:#087b59;color:white;' +
-        'border:0;border-radius:6px;margin-bottom:15px;';
-
-      backButton.onclick = loadLearningMaterials;
-      container.appendChild(backButton);
-
-      const heading = document.createElement('h2');
-      heading.textContent = subject;
-      heading.style.color = '#087b59';
-      container.appendChild(heading);
-
-      if (lessons.length === 0) {
-        container.innerHTML +=
-          '<p>No lessons have been added to this course yet.</p>';
-        return;
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+        return null;
       }
 
-      lessons.forEach(function(lesson) {
-        const card = document.createElement('div');
-        card.style.cssText =
-          'background:white;padding:18px;margin:15px 0;' +
-          'border-radius:10px;border:1px solid #ddd;';
+      return 'https://www.youtube-nocookie.com/embed/' + videoId;
 
-        const title = document.createElement('h3');
-        title.textContent =
-          (lesson.module_number
-            ? 'Module ' + lesson.module_number + ': '
-            : '') + lesson.title;
+    } catch (error) {
+      return null;
+    }
+  }
 
-        title.style.color = '#087b59';
-        card.appendChild(title);
+  // DISPLAY SELECTED COURSE
+  async function showLessons(subject) {
+    container.innerHTML =
+      '<p>Loading ' + subject + ' lessons...</p>';
 
-        if (lesson.description) {
-          const description = document.createElement('p');
-          description.textContent = lesson.description;
-          card.appendChild(description);
-        }
+    const { data, error } = await supabase
+      .from('veterinary_learning_materials')
+      .select('*')
+      .eq('subject', subject)
+      .order('sort_order', { ascending: true });
 
-        if (lesson.content) {
-          const notes = document.createElement('div');
-          notes.style.cssText =
-            'white-space:pre-wrap;line-height:1.7;';
-          notes.textContent = lesson.content;
-          card.appendChild(notes);
-        }
+    if (error) {
+      container.textContent =
+        'Could not load lessons: ' + error.message;
+      return;
+    }
 
-        if (lesson.image_url) {
-          const picture = document.createElement('img');
-          picture.src = lesson.image_url;
-          picture.alt = lesson.title;
-          picture.style.cssText =
-            'width:100%;max-width:600px;border-radius:8px;' +
+    container.innerHTML = '';
+
+    const backButton = document.createElement('button');
+    backButton.textContent = '← Back to Courses';
+    backButton.style.marginBottom = '15px';
+    backButton.onclick = showCourses;
+    container.appendChild(backButton);
+
+    const heading = document.createElement('h2');
+    heading.textContent = subject;
+    heading.style.color = '#087b59';
+    container.appendChild(heading);
+
+    if (!data || data.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent =
+        'No lessons have been added to this course yet.';
+      container.appendChild(empty);
+      return;
+    }
+
+    // DISPLAY EVERY MODULE
+    data.forEach(function(lesson) {
+      const card = document.createElement('div');
+
+      card.style.cssText =
+        'background:white;padding:18px;margin:18px 0;' +
+        'border-radius:12px;border:1px solid #ddd;' +
+        'box-shadow:0 2px 8px #0001;';
+
+      const title = document.createElement('h3');
+
+      title.textContent =
+        (lesson.module_number
+          ? 'Module ' + lesson.module_number + ': '
+          : '') + lesson.title;
+
+      title.style.color = '#087b59';
+      card.appendChild(title);
+
+      if (lesson.description) {
+        const description = document.createElement('p');
+        description.textContent = lesson.description;
+        card.appendChild(description);
+      }
+
+      // PRACTICAL PICTURE
+      if (lesson.image_url) {
+        const pictureHeading = document.createElement('h3');
+        pictureHeading.textContent = '🖼️ Practical Picture';
+        card.appendChild(pictureHeading);
+
+        const picture = document.createElement('img');
+
+        picture.src = lesson.image_url;
+        picture.alt = lesson.title + ' practical illustration';
+        picture.loading = 'lazy';
+
+        picture.style.cssText =
+          'display:block;width:100%;height:auto;' +
+          'max-width:650px;margin:12px auto;' +
+          'border-radius:10px;';
+
+        picture.onerror = function() {
+          picture.style.display = 'none';
+
+          const errorMessage = document.createElement('p');
+          errorMessage.textContent =
+            'This picture is currently unavailable.';
+          card.appendChild(errorMessage);
+        };
+
+        card.appendChild(picture);
+      }
+
+      // VIDEO PLAYER
+      if (lesson.video_url) {
+        const videoHeading = document.createElement('h3');
+        videoHeading.textContent = '▶ Practical Video Lesson';
+        videoHeading.style.marginTop = '22px';
+        card.appendChild(videoHeading);
+
+        const embedUrl = getYouTubeEmbedUrl(lesson.video_url);
+
+        if (embedUrl) {
+          const videoFrame = document.createElement('iframe');
+
+          videoFrame.src = embedUrl;
+          videoFrame.title = lesson.title + ' video lesson';
+          videoFrame.loading = 'lazy';
+
+          videoFrame.setAttribute(
+            'allow',
+            'accelerometer; autoplay; clipboard-write; ' +
+            'encrypted-media; gyroscope; picture-in-picture; web-share'
+          );
+
+          videoFrame.setAttribute('allowfullscreen', '');
+
+          videoFrame.style.cssText =
+            'display:block;width:100%;aspect-ratio:16/9;' +
+            'border:0;border-radius:10px;margin:12px 0;';
+
+          card.appendChild(videoFrame);
+
+        } else if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(lesson.video_url)) {
+
+          const video = document.createElement('video');
+
+          video.src = lesson.video_url;
+          video.controls = true;
+          video.playsInline = true;
+          video.preload = 'metadata';
+
+          video.style.cssText =
+            'display:block;width:100%;border-radius:10px;' +
             'margin:12px 0;';
-          card.appendChild(picture);
+
+          card.appendChild(video);
+
+        } else {
+          const warning = document.createElement('p');
+          warning.textContent =
+            'This video link is not supported by the in-app player.';
+          card.appendChild(warning);
         }
+      }
 
-        if (lesson.video_url) {
-          const videoLink = document.createElement('a');
-          videoLink.href = lesson.video_url;
-          videoLink.textContent = '▶ Watch Lesson Video';
-          videoLink.target = '_blank';
-          videoLink.rel = 'noopener noreferrer';
-          videoLink.style.display = 'block';
-          videoLink.style.margin = '12px 0';
-          card.appendChild(videoLink);
-        }
+      // WRITTEN STUDY NOTES
+      if (lesson.content) {
+        const notesHeading = document.createElement('h3');
+        notesHeading.textContent = '📖 Study Notes';
+        notesHeading.style.marginTop = '22px';
+        card.appendChild(notesHeading);
 
-        if (lesson.material_url) {
-          const materialLink = document.createElement('a');
-          materialLink.href = lesson.material_url;
-          materialLink.textContent = '📄 Open Additional Material';
-          materialLink.target = '_blank';
-          materialLink.rel = 'noopener noreferrer';
-          materialLink.style.display = 'block';
-          card.appendChild(materialLink);
-        }
+        const notes = document.createElement('div');
 
-        container.appendChild(card);
-      });
-    };
+        notes.style.cssText =
+          'white-space:pre-wrap;line-height:1.8;' +
+          'font-size:15px;overflow-wrap:anywhere;';
 
-    container.appendChild(button);
-  });
+        notes.textContent = lesson.content;
+        card.appendChild(notes);
+      }
+
+      // ADDITIONAL MATERIALS
+      if (lesson.material_url) {
+        const materialLink = document.createElement('a');
+
+        materialLink.href = lesson.material_url;
+        materialLink.textContent =
+          '📄 Open Additional Learning Material';
+
+        materialLink.target = '_blank';
+        materialLink.rel = 'noopener noreferrer';
+        materialLink.style.display = 'block';
+        materialLink.style.marginTop = '18px';
+
+        card.appendChild(materialLink);
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  showCourses();
 }
+
 
  // OPEN VETERINARY LEARNING CENTRE
 window.openLearningCentre = async function() {
