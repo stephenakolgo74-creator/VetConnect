@@ -812,11 +812,27 @@ async function loadLearningMaterials() {
     container.innerHTML =
       '<p>Loading ' + subject + ' lessons...</p>';
 
-    const { data, error } = await supabase
-      .from('veterinary_learning_materials')
-      .select('*')
-      .eq('subject', subject)
-      .order('sort_order', { ascending: true });
+    
+let lessonQuery = supabase
+  .from('veterinary_learning_materials')
+  .select('*');
+
+if (subject === 'Veterinary Medicine and Surgery') {
+  lessonQuery = lessonQuery
+    .in('subject', [
+      'Veterinary Medicine',
+      'Veterinary Surgery'
+    ])
+    .order('subject', { ascending: true })
+    .order('sort_order', { ascending: true });
+} else {
+  lessonQuery = lessonQuery
+    .eq('subject', subject)
+    .order('sort_order', { ascending: true });
+}
+
+const { data, error } = await lessonQuery;
+
 
     if (error) {
       container.textContent =
